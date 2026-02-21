@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coding Platforms – Beginner Problems</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card-bg: #111118;
+    --border: #222230;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --accent-he: #00e5a0;
+    --accent-hr: #00b8d9;
+    --accent-lc: #ffa827;
+    --accent-gfg: #2f8d46;
+    --accent-cw: #b8312f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  header {
+    position: relative; z-index: 1;
+    padding: 60px 40px 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  header .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); border: 1px solid var(--border);
+    padding: 4px 14px; border-radius: 2px; margin-bottom: 20px;
+  }
+  header h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800; line-height: 1.1;
+    background: linear-gradient(135deg, #ffffff 0%, #7070a0 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 14px;
+  }
+  header p { color: var(--muted); font-size: 15px; max-width: 520px; margin: 0 auto; line-height: 1.6; }
+
+  .tabs {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1; min-width: 130px; padding: 16px 20px;
+    text-align: center; cursor: pointer;
+    font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1px;
+    color: var(--muted); border-bottom: 3px solid transparent;
+    transition: all 0.2s ease; white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab[data-platform="hackerearth"].active { border-color: var(--accent-he); color: var(--accent-he); }
+  .tab[data-platform="hackerrank"].active  { border-color: var(--accent-hr); color: var(--accent-hr); }
+  .tab[data-platform="leetcode"].active    { border-color: var(--accent-lc); color: var(--accent-lc); }
+  .tab[data-platform="gfg"].active         { border-color: var(--accent-gfg); color: var(--accent-gfg); }
+  .tab[data-platform="codewars"].active    { border-color: var(--accent-cw); color: var(--accent-cw); }
+
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 40px 20px 80px; }
+  .platform-section { display: none; }
+  .platform-section.active { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .platform-header {
+    display: flex; align-items: flex-start; gap: 24px;
+    margin-bottom: 32px; padding: 28px;
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px;
+  }
+  .platform-logo {
+    width: 56px; height: 56px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; font-weight: 800;
+    font-family: 'Space Mono', monospace;
+  }
+  .platform-info h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .platform-info p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .platform-info .badge {
+    display: inline-block; font-family: 'Space Mono', monospace;
+    font-size: 10px; padding: 2px 8px; border-radius: 2px; margin-top: 10px; letter-spacing: 1px;
+  }
+
+  .problems-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  a.problem-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 20px;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer; position: relative; overflow: hidden;
+    text-decoration: none; display: block; color: inherit;
+  }
+  a.problem-card::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 3px;
+  }
+  a.problem-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+
+  .link-icon {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 14px; opacity: 0.25; transition: opacity 0.2s;
+  }
+  a.problem-card:hover .link-icon { opacity: 0.9; }
+
+  .problem-number { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 8px; letter-spacing: 1px; }
+  .problem-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; padding-right: 20px; }
+  .problem-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+  .problem-footer { display: flex; align-items: center; justify-content: space-between; }
+  .difficulty { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px; padding: 2px 8px; border-radius: 2px; text-transform: uppercase; }
+  .easy { background: rgba(46,204,113,0.12); color: #2ecc71; }
+  .kyu  { background: rgba(184,49,47,0.12); color: #e06060; }
+  .topic { font-size: 11px; color: var(--muted); }
+
+  [data-color="he"] a.problem-card::before { background: var(--accent-he); }
+  [data-color="he"] a.problem-card:hover { border-color: var(--accent-he); }
+  [data-color="he"] .platform-logo { background: rgba(0,229,160,0.1); color: var(--accent-he); }
+  [data-color="he"] .platform-info h2 { color: var(--accent-he); }
+  [data-color="he"] .badge { background: rgba(0,229,160,0.1); color: var(--accent-he); }
+
+  [data-color="hr"] a.problem-card::before { background: var(--accent-hr); }
+  [data-color="hr"] a.problem-card:hover { border-color: var(--accent-hr); }
+  [data-color="hr"] .platform-logo { background: rgba(0,184,217,0.1); color: var(--accent-hr); }
+  [data-color="hr"] .platform-info h2 { color: var(--accent-hr); }
+  [data-color="hr"] .badge { background: rgba(0,184,217,0.1); color: var(--accent-hr); }
+
+  [data-color="lc"] a.problem-card::before { background: var(--accent-lc); }
+  [data-color="lc"] a.problem-card:hover { border-color: var(--accent-lc); }
+  [data-color="lc"] .platform-logo { background: rgba(255,168,39,0.1); color: var(--accent-lc); }
+  [data-color="lc"] .platform-info h2 { color: var(--accent-lc); }
+  [data-color="lc"] .badge { background: rgba(255,168,39,0.1); color: var(--accent-lc); }
+
+  [data-color="gfg"] a.problem-card::before { background: var(--accent-gfg); }
+  [data-color="gfg"] a.problem-card:hover { border-color: var(--accent-gfg); }
+  [data-color="gfg"] .platform-logo { background: rgba(47,141,70,0.1); color: var(--accent-gfg); }
+  [data-color="gfg"] .platform-info h2 { color: var(--accent-gfg); }
+  [data-color="gfg"] .badge { background: rgba(47,141,70,0.1); color: var(--accent-gfg); }
+
+  [data-color="cw"] a.problem-card::before { background: var(--accent-cw); }
+  [data-color="cw"] a.problem-card:hover { border-color: var(--accent-cw); }
+  [data-color="cw"] .platform-logo { background: rgba(184,49,47,0.1); color: var(--accent-cw); }
+  [data-color="cw"] .platform-info h2 { color: var(--accent-cw); }
+  [data-color="cw"] .badge { background: rgba(184,49,47,0.1); color: var(--accent-cw); }
+
+  footer {
+    position: relative; z-index: 1; text-align: center;
+    padding: 24px; border-top: 1px solid var(--border);
+    font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">// Beginner's Guide</div>
+  <h1>Coding Platforms<br>Starter Problems</h1>
+  <p>10 basic problems from each platform — every card links directly to that exact problem. Click ↗ and start solving!</p>
+</header>
+
+<nav class="tabs">
+  <div class="tab active" data-platform="hackerearth">HackerEarth</div>
+  <div class="tab" data-platform="hackerrank">HackerRank</div>
+  <div class="tab" data-platform="leetcode">LeetCode</div>
+  <div class="tab" data-platform="gfg">GeeksForGeeks</div>
+  <div class="tab" data-platform="codewars">Codewars</div>
+</nav>
+
+<main>
+
+  <!-- HACKEREARTH -->
+  <div class="platform-section active" id="hackerearth" data-color="he">
+    <div class="platform-header">
+      <div class="platform-logo">HE</div>
+      <div class="platform-info">
+        <h2>HackerEarth</h2>
+        <p>Popular for company assessments in India. Problems have visible test cases making it great for beginners to understand I/O format.</p>
+        <span class="badge">POPULAR IN INDIA</span>
+      </div>
+    </div>
+    <div class="problems-grid">
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/sum-of-elements-of-a-series/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#01</div>
+        <div class="problem-title">Sum of Elements</div>
+        <div class="problem-desc">Given N integers, find and print their total sum.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/find-the-maximum/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#02</div>
+        <div class="problem-title">Find the Maximum</div>
+        <div class="problem-desc">Find the largest number from a list of integers.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/odd-or-even-8/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#03</div>
+        <div class="problem-title">Odd or Even</div>
+        <div class="problem-desc">Determine whether a given number is odd or even.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Conditionals</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/palindrome-string-4fd0/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#04</div>
+        <div class="problem-title">Palindrome String</div>
+        <div class="problem-desc">Check if a given string is a palindrome or not.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Strings</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/factorial-1-cbde54b0/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#05</div>
+        <div class="problem-title">Factorial</div>
+        <div class="problem-desc">Calculate and print the factorial of a given number N.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/fibonacci-series-3/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#06</div>
+        <div class="problem-title">Fibonacci Series</div>
+        <div class="problem-desc">Print the first N terms of the Fibonacci sequence.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/count-vowels-5/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#07</div>
+        <div class="problem-title">Count Vowels</div>
+        <div class="problem-desc">Count the number of vowels in the given string.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Strings</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/reverse-string-37/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#08</div>
+        <div class="problem-title">Reverse a String</div>
+        <div class="problem-desc">Print the reverse of the given string.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Strings</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/prime-number-8/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#09</div>
+        <div class="problem-title">Prime Number Check</div>
+        <div class="problem-desc">Check whether a given number is prime or not.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerearth.com/practice/basic-programming/input-output/basics-of-input-output/practice-problems/algorithm/smallest-of-three-numbers/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#10</div>
+        <div class="problem-title">Smallest of Three</div>
+        <div class="problem-desc">Find the smallest of the three given numbers.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Conditionals</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- HACKERRANK -->
+  <div class="platform-section" id="hackerrank" data-color="hr">
+    <div class="platform-header">
+      <div class="platform-logo">HR</div>
+      <div class="platform-info">
+        <h2>HackerRank</h2>
+        <p>Most widely used for Indian company recruitment. These are the official Warmup problems — each card links directly to that exact problem page.</p>
+        <span class="badge">TOP RECRUITER CHOICE</span>
+      </div>
+    </div>
+    <div class="problems-grid">
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/hello-world/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#01</div>
+        <div class="problem-title">Hello World</div>
+        <div class="problem-desc">Print "Hello, World!" — the classic first program.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Warmup</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/simple-array-sum/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#02</div>
+        <div class="problem-title">Simple Array Sum</div>
+        <div class="problem-desc">Find the sum of all elements in an integer array.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/compare-the-triplets/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#03</div>
+        <div class="problem-title">Compare the Triplets</div>
+        <div class="problem-desc">Compare Alice and Bob's scores and award points.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Logic</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/a-very-big-sum/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#04</div>
+        <div class="problem-title">A Very Big Sum</div>
+        <div class="problem-desc">Sum array elements that can be very large numbers.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Data Types</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/diagonal-difference/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#05</div>
+        <div class="problem-title">Diagonal Difference</div>
+        <div class="problem-desc">Find absolute difference between both diagonal sums.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Matrix</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/plus-minus/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#06</div>
+        <div class="problem-title">Plus Minus</div>
+        <div class="problem-desc">Print ratios of positive, negative, and zero elements.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/staircase/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#07</div>
+        <div class="problem-title">Staircase</div>
+        <div class="problem-desc">Draw a right-aligned staircase of height N using #.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Loops</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/mini-max-sum/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#08</div>
+        <div class="problem-title">Mini-Max Sum</div>
+        <div class="problem-desc">Find min and max sums of any 4 out of 5 integers.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/birthday-cake-candles/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#09</div>
+        <div class="problem-title">Birthday Cake Candles</div>
+        <div class="problem-desc">Count candles that are at the maximum height.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.hackerrank.com/challenges/time-conversion/problem" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#10</div>
+        <div class="problem-title">Time Conversion</div>
+        <div class="problem-desc">Convert 12-hour AM/PM format to 24-hour format.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Strings</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- LEETCODE -->
+  <div class="platform-section" id="leetcode" data-color="lc">
+    <div class="platform-header">
+      <div class="platform-logo">LC</div>
+      <div class="platform-info">
+        <h2>LeetCode</h2>
+        <p>The go-to platform for product-based company interviews. Problems tagged by company. Best for DSA prep for FAANG and top Indian startups.</p>
+        <span class="badge">FAANG PREP</span>
+      </div>
+    </div>
+    <div class="problems-grid">
+      <a class="problem-card" href="https://leetcode.com/problems/two-sum/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#01</div>
+        <div class="problem-title">Two Sum</div>
+        <div class="problem-desc">Find indices of two numbers that add up to target.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/palindrome-number/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#02</div>
+        <div class="problem-title">Palindrome Number</div>
+        <div class="problem-desc">Determine if an integer reads the same backward.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/roman-to-integer/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#03</div>
+        <div class="problem-title">Roman to Integer</div>
+        <div class="problem-desc">Convert a Roman numeral string to an integer.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Strings</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/valid-parentheses/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#04</div>
+        <div class="problem-title">Valid Parentheses</div>
+        <div class="problem-desc">Check if brackets are correctly matched and ordered.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Stack</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/merge-two-sorted-lists/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#05</div>
+        <div class="problem-title">Merge Two Sorted Lists</div>
+        <div class="problem-desc">Merge two sorted linked lists into one sorted list.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Linked List</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#06</div>
+        <div class="problem-title">Best Time to Buy Stock</div>
+        <div class="problem-desc">Find maximum profit from a single buy-sell transaction.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/single-number/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#07</div>
+        <div class="problem-title">Single Number</div>
+        <div class="problem-desc">Find the element that appears only once in the array.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Bit XOR</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/reverse-linked-list/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#08</div>
+        <div class="problem-title">Reverse Linked List</div>
+        <div class="problem-desc">Reverse a singly linked list and return it.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Linked List</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/climbing-stairs/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#09</div>
+        <div class="problem-title">Climbing Stairs</div>
+        <div class="problem-desc">Count ways to climb N stairs taking 1 or 2 steps.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">DP</span></div>
+      </a>
+      <a class="problem-card" href="https://leetcode.com/problems/maximum-subarray/" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#10</div>
+        <div class="problem-title">Maximum Subarray</div>
+        <div class="problem-desc">Find the contiguous subarray with the largest sum.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- GFG -->
+  <div class="platform-section" id="gfg" data-color="gfg">
+    <div class="platform-header">
+      <div class="platform-logo">GFG</div>
+      <div class="platform-info">
+        <h2>GeeksForGeeks</h2>
+        <p>India's most trusted coding and learning platform. Each link goes directly to the problem page on GFG Practice.</p>
+        <span class="badge">INDIA'S #1 LEARNING SITE</span>
+      </div>
+    </div>
+    <div class="problems-grid">
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/reverse-an-array/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#01</div>
+        <div class="problem-title">Reverse an Array</div>
+        <div class="problem-desc">Reverse the given array in-place.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/second-largest3735/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#02</div>
+        <div class="problem-title">Second Largest Element</div>
+        <div class="problem-desc">Find the second largest element in the array.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/missing-number-in-array1416/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#03</div>
+        <div class="problem-title">Missing Number in Array</div>
+        <div class="problem-desc">Find the missing number in sequence from 1 to N.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/anagram-1587115620/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#04</div>
+        <div class="problem-title">Anagram Check</div>
+        <div class="problem-desc">Check if two strings are anagrams of each other.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Strings</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/prime-number2314/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#05</div>
+        <div class="problem-title">Check Prime Number</div>
+        <div class="problem-desc">Determine if the given number is prime or not.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/gcd-of-two-numbers3459/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#06</div>
+        <div class="problem-title">GCD of Two Numbers</div>
+        <div class="problem-desc">Find the Greatest Common Divisor of two numbers.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/count-digits5716/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#07</div>
+        <div class="problem-title">Count Digits</div>
+        <div class="problem-desc">Count how many digits are in the given number.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/bubble-sort/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#08</div>
+        <div class="problem-title">Bubble Sort</div>
+        <div class="problem-desc">Sort an array in ascending order using Bubble Sort.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Sorting</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/power-of-numbers-1587115620/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#09</div>
+        <div class="problem-title">Power of a Number</div>
+        <div class="problem-desc">Calculate base raised to the power of exponent.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.geeksforgeeks.org/problems/palindrome-string0817/1" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#10</div>
+        <div class="problem-title">Palindrome String</div>
+        <div class="problem-desc">Check if a given string is a palindrome.</div>
+        <div class="problem-footer"><span class="difficulty easy">Easy</span><span class="topic">Strings</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- CODEWARS -->
+  <div class="platform-section" id="codewars" data-color="cw">
+    <div class="platform-header">
+      <div class="platform-logo">CW</div>
+      <div class="platform-info">
+        <h2>Codewars</h2>
+        <p>Uses a belt ranking system — 8 kyu is easiest. Problems called "Kata". Each link uses the exact Kata ID and opens the problem directly.</p>
+        <span class="badge">KATA PRACTICE</span>
+      </div>
+    </div>
+    <div class="problems-grid">
+      <a class="problem-card" href="https://www.codewars.com/kata/56dec885d5ddea17bb000d94" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#01</div>
+        <div class="problem-title">Opposite Number</div>
+        <div class="problem-desc">Return the opposite (negated) value of the given number.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/53da3dbb4a5168369a0000fe" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#02</div>
+        <div class="problem-title">Even or Odd</div>
+        <div class="problem-desc">Return "Even" or "Odd" for a given integer.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Conditionals</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/57a0e5c372292dd76d000d7e" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#03</div>
+        <div class="problem-title">String Repeat</div>
+        <div class="problem-desc">Repeat a string exactly N times and return it.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Strings</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/5715eaedb436cf5606000381" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#04</div>
+        <div class="problem-title">Sum of Positives</div>
+        <div class="problem-desc">Return the sum of only positive numbers in the array.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/54edbc7200b811e956000556" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#05</div>
+        <div class="problem-title">Count Sheep</div>
+        <div class="problem-desc">Count the number of truthy (sheep) values in an array.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Arrays</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/55685cd7ad70877c23000102" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#06</div>
+        <div class="problem-title">Return Negative</div>
+        <div class="problem-desc">Make any number negative; keep negatives unchanged.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/5270d0d18625160ada0000e4" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#07</div>
+        <div class="problem-title">Reverse String</div>
+        <div class="problem-desc">Reverse the characters in the given string.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Strings</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/5a3fe3dde1ce0e8ed6000097" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#08</div>
+        <div class="problem-title">Century From Year</div>
+        <div class="problem-desc">Given a year, return the century it falls in.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Math</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/53dc23c68a0c93699800041d" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#09</div>
+        <div class="problem-title">Sentence Smash</div>
+        <div class="problem-desc">Join an array of words into one space-separated sentence.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Strings</span></div>
+      </a>
+      <a class="problem-card" href="https://www.codewars.com/kata/55a2d7ebe362935a210000b2" target="_blank">
+        <span class="link-icon">↗</span>
+        <div class="problem-number">#10</div>
+        <div class="problem-title">Find Smallest Integer</div>
+        <div class="problem-desc">Return the smallest integer from the given array.</div>
+        <div class="problem-footer"><span class="difficulty kyu">8 kyu</span><span class="topic">Arrays</span></div>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>© 2025 &nbsp;·&nbsp; Coding Platforms Beginner Guide &nbsp;·&nbsp; 5 Platforms · 50 Direct Problem Links</footer>
+
+<script>
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.platform-section').forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.platform).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
